@@ -81,7 +81,8 @@ class Controlador(private val app: Context) {
     private fun sinConexion(e: AdbError): Pantalla.SinConexion = when (e) {
         AdbError.Transport.Refused, AdbError.Transport.Unreachable, is AdbError.Transport.Timeout -> Pantalla.SinConexion(
             "La depuración no está activada",
-            "Activá las Opciones de desarrollador y la depuración por red (o USB) y volvé a intentar. Los pasos están en la pantalla de inicio.",
+            "Activá las Opciones de desarrollador y la depuración por red (o USB) y volvé a intentar. Los pasos están en la pantalla de inicio. " +
+                "Si tu TV solo tiene \"Depuración inalámbrica\" (con código), hay que habilitarla una vez desde una PC: ver LEEME.txt en el pendrive.",
         )
         AdbError.Auth.Denied -> Pantalla.SinConexion("La TV no dio permiso", "Cuando aparezca \"¿Permitir la depuración?\", marcá \"Permitir siempre\" y elegí Aceptar.")
         AdbError.Auth.PendingTooLong -> Pantalla.SinConexion("Se acabó el tiempo", "La TV no respondió al pedido de permiso. Volvé a intentar y aceptá el cartel con el control remoto.")
@@ -118,8 +119,10 @@ class Controlador(private val app: Context) {
     }
 
     fun abrirRestaurar() = lanzar {
+        // La copia de la app y la de la TV pueden diferir: la de la TV también se actualiza desde una PC.
         val local = cargarPunto()
-        val punto = local ?: conectar()?.let { limpiador.leerDeTv(it) }
+        val enTv = conectar()?.let { limpiador.leerDeTv(it) }
+        val punto = local?.unir(enTv) ?: enTv
         _pantalla.value = if (punto == null || punto.cambios.isEmpty()) Pantalla.Error("No hay nada para restaurar: la app todavía no apagó ninguna app en esta TV.")
         else Pantalla.Restaurar(punto)
     }

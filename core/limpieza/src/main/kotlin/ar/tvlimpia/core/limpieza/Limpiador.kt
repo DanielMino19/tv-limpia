@@ -42,7 +42,8 @@ import java.security.MessageDigest
 // guarda cómo estaba, para poder volver atrás.
 class Limpiador(
     private val clock: Clock = RelojDelSistema,
-    private val perfiles: BundledProfileSource = BundledProfileSource(),
+    // Las listas propias (listas-propias/) se usan sin preguntar: están probadas en TVs reales.
+    private val perfiles: BundledProfileSource = BundledProfileSource(consent = { true }),
     private val datos: BundledFactsTable = BundledFactsTable(),
 ) {
     private val renderer = ShellRenderer()

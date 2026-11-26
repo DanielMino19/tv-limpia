@@ -1,0 +1,55 @@
+# ENOVA 4K SMART TV (ro.product.model "4K SMART TV", fabricante KTC, device elliniko, MediaTek merak),
+# Google TV 14 (API 34), 32 bits (armeabi-v7a), 1,8 GB de RAM, parche de seguridad 2025-10-01.
+#
+# Probada en una unidad real el 2026-11-26: primero la lista genérica desde TV Limpia y después el
+# resto desde una PC por adb. Reinicio en frío probado: vuelve al inicio con Wi-Fi, control remoto y
+# depuración. Todo se APAGA (pm disable-user), nada se desinstala.
+#
+# Se deja prendido a propósito: la pila de TV de MediaTek y KTC (tvcenter, tuners, tis, agent, network,
+# dialservice), tv.mopa.ginga (TV digital por antena, Argentina), com.google.android.tungsten.setupwraith
+# (puede quedarse con la tecla Home), com.google.android.tv.remote.service (control desde el celular),
+# Play Store, Play Services, el teclado, el launcher y las actualizaciones del sistema.
+#
+# Esta tele no ofrece "depuración por red" en el 5555, solo "Depuración inalámbrica" con código:
+# ver tools/habilitar-5555.sh.
+
+# Rastreo y telemetría
+tv.anoki.acr.controller
+com.google.android.feedback
+com.android.tv.feedbackconsent
+com.android.federatedcompute.services
+
+# Publicidad y apps que se instalan solas
+com.android.adservices.api
+com.android.ondevicepersonalization.services
+android.autoinstalls.config.google.gtvpai
+com.google.android.partnersetup
+com.google.android.onetimeinitializer
+
+# Modo demo de tienda
+com.mediatek.tv.retaildemo
+
+# Cosas que una tele no usa
+com.android.healthconnect.controller
+com.android.health.connect.backuprestore
+com.android.printspooler
+com.android.wallpaperbackup
+com.android.dynsystem
+com.google.android.play.games
+com.google.android.syncadapters.calendar
+
+# Apps de streaming preinstaladas
+com.spotify.tv.android
+com.amazon.amazonvideo.livingroom
+com.google.android.youtube.tvmusic
+com.google.android.videos
+
+# Asistente de voz
+com.google.android.katniss
+
+# Transmitir desde el celular
+com.google.android.apps.mediashell
+com.mediatek.miracast
+
+# Modo ambiente
+com.google.android.apps.tv.dreamx

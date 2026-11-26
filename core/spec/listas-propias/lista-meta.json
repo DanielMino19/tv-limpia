@@ -1,0 +1,81 @@
+{
+  "schema": 1,
+  "upstreamCommit": null,
+  "profiles": {
+    "enova-4k-smart-tv": {
+      "match": {
+        "models": [
+          "4K SMART TV"
+        ],
+        "devices": [
+          "elliniko"
+        ],
+        "brand": "ENOVA",
+        "sdkMin": 34,
+        "sdkMax": 34,
+        "fingerprintPrefix": null
+      },
+      "platform": "GOOGLE_TV",
+      "stockLaunchers": [
+        "com.google.android.apps.tv.launcherx"
+      ],
+      "liveTv": null,
+      "setupWraith": null,
+      "quirks": [],
+      "neverDisable": [
+        "com.mediatek.tv.oneworld.tvcenter",
+        "com.mediatek.tis",
+        "com.mediatek.tv.agent",
+        "com.mediatek.network",
+        "com.mediatek.dtv.tvinput.isdbtuner",
+        "tv.mopa.ginga",
+        "com.google.android.tungsten.setupwraith",
+        "com.google.android.tv.remote.service",
+        "com.mediatek.tv.systemupdater"
+      ],
+      "suggestedDock": [],
+      "tested": {
+        "by": "tv-limpia, unidad real",
+        "firmware": "Android TV 14, parche 2025-10-01",
+        "daysLivedWith": null,
+        "rebootTested": true,
+        "candidate": true
+      },
+      "groups": {
+        "Rastreo y telemetría": {
+          "category": "tracking",
+          "ask": false
+        },
+        "Publicidad y apps que se instalan solas": {
+          "category": "ads",
+          "ask": false
+        },
+        "Modo demo de tienda": {
+          "category": "demo",
+          "ask": false
+        },
+        "Cosas que una tele no usa": {
+          "category": "preloads",
+          "ask": false
+        },
+        "Apps de streaming preinstaladas": {
+          "category": "streaming",
+          "ask": true
+        },
+        "Asistente de voz": {
+          "category": "voice",
+          "ask": true
+        },
+        "Transmitir desde el celular": {
+          "category": "casting",
+          "ask": true
+        },
+        "Modo ambiente": {
+          "category": "screensaver",
+          "ask": true
+        }
+      },
+      "packages": {}
+    }
+  }
+}

@@ -18,11 +18,13 @@ val upstreamCommit = "b06ab21"
 // from its compiled classes; profile-meta.json is passed as a file so the task does not depend
 // on the resources it feeds.
 val generatedProfiles = layout.buildDirectory.dir("generated/profiles")
-// Test build only: -Pcyt.candidates=true (or cyt.candidates=true in gradle.properties) adds the
-// candidate lists in candidates/ (not tested yet, offered only after the person agrees). Off by
-// default: profiles.json is then byte for byte the release one.
+// Listas que no vienen del repo de la comunidad. Por defecto entran las propias de TV Limpia
+// (listas-propias/, probadas en TVs reales), que la app usa sin preguntar (Limpiador da el
+// consentimiento). Solo para pruebas: -Pcyt.candidates=true pone en su lugar los borradores de
+// candidates/ (sin probar).
 val candidatesOn = providers.gradleProperty("cyt.candidates").map { it.toBoolean() }.getOrElse(false)
-val candidateDir = layout.projectDirectory.dir("candidates")
+val candidateDir = layout.projectDirectory.dir(if (candidatesOn) "candidates" else "listas-propias")
+val candidateMeta = candidateDir.file(if (candidatesOn) "candidate-meta.json" else "lista-meta.json")
 val convertProfiles by tasks.registering(JavaExec::class) {
     description = "Converts upstream examples/*/debloat.txt into profiles.json"
     val meta = layout.projectDirectory.file("src/main/resources/ar/tvlimpia/core/spec/profile-meta.json")
@@ -35,13 +37,13 @@ val convertProfiles by tasks.registering(JavaExec::class) {
     inputs.file(layout.projectDirectory.file("src/main/resources/ar/tvlimpia/core/spec/facts.tsv")).withPathSensitivity(PathSensitivity.RELATIVE)
     inputs.file(unconverted).withPathSensitivity(PathSensitivity.RELATIVE)
     inputs.property("candidates", candidatesOn)
-    if (candidatesOn) inputs.dir(candidateDir).withPathSensitivity(PathSensitivity.RELATIVE)
+    inputs.dir(candidateDir).withPathSensitivity(PathSensitivity.RELATIVE)
     outputs.dir(generatedProfiles)
     classpath(sourceSets.main.map { it.output.classesDirs }, configurations.named("runtimeClasspath"))
     mainClass.set("ar.tvlimpia.core.spec.ProfileConverter")
     maxHeapSize = "256m"
     args(examples.asFile.absolutePath, meta.asFile.absolutePath, upstreamCommit, generatedProfiles.get().asFile.absolutePath, unconverted.asFile.absolutePath)
-    if (candidatesOn) args(candidateDir.asFile.absolutePath, candidateDir.file("candidate-meta.json").asFile.absolutePath)
+    args(candidateDir.asFile.absolutePath, candidateMeta.asFile.absolutePath)
 }
 
 // The three bundled themes, from the pinned upstream themes/ folder.

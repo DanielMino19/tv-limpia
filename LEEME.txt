@@ -34,7 +34,24 @@ volver a encender desde la misma app (Restaurar apps apagadas).
    - Podés desactivar las Opciones de desarrollador. Para volver a usar la app hay que
      activarlas de nuevo.
 
-Si la TV solo tiene "Depuración inalámbrica" (con código), usá herramientas/habilitar-5555.sh
-desde una PC una vez, y después abrí la app.
+6) SI LA TV SOLO TIENE "DEPURACIÓN INALÁMBRICA" (con código; por ejemplo la Enova)
+   La app dice "La depuración no está activada" aunque esté prendida. Hay que habilitarla una
+   vez desde una PC con adb, en la misma red Wi-Fi:
+   - En la TV: Opciones de desarrollador → Depuración inalámbrica → Habilitado.
+   - Primera vez: "Emparejar dispositivo con código" muestra un código y una IP:puerto.
+       herramientas/habilitar-5555.sh IP:PUERTO IP:PUERTO_DEL_CÓDIGO CÓDIGO
+     Las siguientes veces alcanza con la "Dirección IP y puerto" (cambia en cada reinicio):
+       herramientas/habilitar-5555.sh IP:PUERTO
+   - Volvé a la app y tocá Reintentar. Dura hasta que reinicies la TV (lo apagado sigue apagado).
+
+7) MÁS LIVIANA TODAVÍA (opcional, desde la PC, con la misma IP:PUERTO)
+   - herramientas/optimizar.sh IP:PUERTO : animaciones a la mitad, Netflix/YouTube/etc. no
+     quedan corriendo de fondo, caché limpia. Se deshace con deshacer-optimizacion.sh.
+   - herramientas/instalar-smarttube.sh IP:PUERTO --apagar-youtube : YouTube sin publicidad
+     (SmartTube, libre y hecha para TV) en lugar de la app oficial.
+   - En la TV: Ajustes → Cuentas y acceso → tu cuenta → "Modo solo apps": saca las
+     recomendaciones y la publicidad de la pantalla de inicio.
+   - Las Android TV al apagarlas con el control quedan "dormidas". Una vez por semana mantené
+     apretado el botón de encendido y elegí Reiniciar: arranca limpia.
 
 La app no usa internet: solo se conecta a la propia TV (127.0.0.1).

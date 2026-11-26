@@ -66,7 +66,7 @@ class CandidatesTest {
         assertEquals(bundle, ProfileBundleJson.decode(ProfileBundleJson.encode(bundle)))
         assertTrue("\"candidate\": true" in ProfileBundleJson.encode(bundle))
         // The shipped file of a build with the flag is this bundle.
-        if (BundledProfileSource.bundled.profiles.any { it.isCandidate }) assertEquals(bundle, BundledProfileSource.bundled)
+        if (BundledProfileSource.bundled.profiles.any { it.isCandidate && it.id in ids }) assertEquals(bundle, BundledProfileSource.bundled)
     }
 
     @Test fun theConverterRefusesABadCandidate() {

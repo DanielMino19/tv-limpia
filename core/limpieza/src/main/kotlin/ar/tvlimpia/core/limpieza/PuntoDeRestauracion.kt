@@ -39,6 +39,14 @@ data class PuntoDeRestauracion(
         return copy(cambios = cambios + nuevos.filter { it.paquete !in conocidos })
     }
 
+    // Suma lo que figura en otra copia (por ejemplo la de la TV, que también se actualiza desde una PC
+    // con tools/). Si una app está en las dos, vale la de esta copia.
+    fun unir(otro: PuntoDeRestauracion?): PuntoDeRestauracion {
+        if (otro == null) return this
+        val conocidos = cambios.map { it.paquete }.toSet()
+        return copy(cambios = cambios + otro.cambios.filter { it.paquete !in conocidos })
+    }
+
     fun sin(paquetes: Set<String>): PuntoDeRestauracion = copy(cambios = cambios.filter { it.paquete !in paquetes })
 
     fun aJson(): String = JSON.encodeToString(serializer(), this)
