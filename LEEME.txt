@@ -1,0 +1,40 @@
+TV LIMPIA - cómo usarla
+=======================
+
+Qué hace: apaga la publicidad, el rastreo, las demos y las apps que la TV trae y nadie
+pidió, para que ande más rápida. NO desinstala nada y NO borra tus cuentas: todo se puede
+volver a encender desde la misma app (Restaurar apps apagadas).
+
+1) INSTALAR DESDE ESTE PENDRIVE
+   - Conectá el pendrive a la TV.
+   - Abrí el explorador de archivos de la TV (o "Archivos", "File Manager", "Reproductor
+     multimedia"). Si no tenés ninguno, instalá "File Commander" o "X-plore" desde Google Play.
+   - Abrí TV-Limpia.apk. Si la TV avisa que no puede instalar apps desconocidas, tocá
+     Configuración y permití "Instalar apps desconocidas" para ese explorador. Volvé e instalá.
+
+2) ACTIVAR LA DEPURACIÓN (una sola vez)
+   - Ajustes → Sistema → Información → bajá hasta "Compilación" (o "Compilación del SO de
+     Android TV") y apretá OK 7 veces seguidas, hasta que diga que sos desarrollador.
+   - Atrás → Sistema → Opciones de desarrollador:
+       * activá "Depuración por USB"
+       * si aparece, activá también "Depuración de red" / "ADB por red".
+
+3) LIMPIAR
+   - Abrí TV Limpia (aparece en la lista de apps) y elegí Empezar.
+   - La TV pregunta "¿Permitir la depuración?": marcá "Permitir siempre" y Aceptar.
+   - Revisá la lista: lo marcado se apaga. Voz, cast, streaming y actualizaciones vienen
+     sin marcar; marcalos solo si los querés apagar. Lo esencial está protegido y no aparece.
+   - Elegí "Limpiar ahora". Al terminar, reiniciá la TV.
+
+4) VOLVER ATRÁS
+   - TV Limpia → Restaurar apps apagadas → una por una o "Restaurar todo".
+   - Desde una PC: tools/restaurar.sh <ip-de-la-tv> (ver carpeta "herramientas").
+
+5) AL TERMINAR (opcional)
+   - Podés desactivar las Opciones de desarrollador. Para volver a usar la app hay que
+     activarlas de nuevo.
+
+Si la TV solo tiene "Depuración inalámbrica" (con código), usá herramientas/habilitar-5555.sh
+desde una PC una vez, y después abrí la app.
+
+La app no usa internet: solo se conecta a la propia TV (127.0.0.1).
