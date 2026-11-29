@@ -1,6 +1,8 @@
 TV LIMPIA - cómo usarla
 =======================
 
+English summary: end-user instructions (in Spanish) to install the APK from a USB stick, enable ADB debugging, run the cleanup and restore everything from the app. See README.md.
+
 Qué hace: apaga la publicidad, el rastreo, las demos y las apps que la TV trae y nadie
 pidió, para que ande más rápida. NO desinstala nada y NO borra tus cuentas: todo se puede
 volver a encender desde la misma app (Restaurar apps apagadas).

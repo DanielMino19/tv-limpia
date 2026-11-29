@@ -1,78 +1,128 @@
-# TV Limpia
+# TV Limpia: clean up an Android TV from the TV itself
 
-App para **Android TV / Google TV** que se instala en la propia tele (por ejemplo desde un pendrive)
-y la deja más liviana: apaga la publicidad, el rastreo, las demos de tienda y las apps que vienen
-de fábrica y nadie pidió. No desinstala nada, no necesita root ni PC, y todo se puede volver atrás.
+**English** | [Español](README.es.md)
 
-- **Multi-TV**: trae 173 listas probadas por modelo de la comunidad, más listas propias probadas en
-  TVs reales (`core/spec/listas-propias/`, hoy la Enova 4K SMART TV), y listas seguras por marca (de la comunidad
-  Clean Your TV). Si la tele no tiene lista, usa una genérica con lo que se apaga en muchas TVs y
-  solo marca publicidad, rastreo y demos.
-- **Segura**: cada app pasa por las reglas de protección del planner (Wi-Fi, Play Store, control
-  remoto, entradas HDMI, teclado, launcher actual, asistente de configuración, todo lo persistente
-  o del sistema que Android necesita). Voz, cast, actualizaciones y streaming se apagan solo si se eligen.
-- **Reversible**: antes de tocar nada guarda un punto de restauración en la app y una copia en la TV
-  (`/sdcard/tvlimpia/`). Se restaura desde la app (una por una o todo) o desde una PC con `tools/restaurar.sh`.
-- **Sin internet**: el único socket es al adbd de la propia TV en `127.0.0.1:5555`
-  (`LoopbackSocketFactory` rechaza cualquier otra dirección). Sin analytics, sin reportes, sin updates automáticos.
+[![CI](https://github.com/DanielMino19/tv-limpia/actions/workflows/ci.yml/badge.svg)](https://github.com/DanielMino19/tv-limpia/actions/workflows/ci.yml)
 
-## Cómo funciona
+TV Limpia is an **Android TV / Google TV app** that you install on the TV itself (for example from a
+USB stick) and that makes it lighter by disabling the ads, tracking, store demos and factory
+bloatware nobody asked for. It uninstalls nothing, needs no root and no PC, and everything can be undone.
 
-La app se conecta por ADB a la misma TV en la que corre (después de activar la depuración en las
-Opciones de desarrollador), lee marca/modelo/apps, arma el plan y ejecuta `pm disable-user --user 0`
-para cada app elegida. Las instrucciones para el usuario final están en [`LEEME.txt`](LEEME.txt).
+## Why
 
-## Desde una PC (opcional)
+Cheap smart TVs ship with dozens of pre-installed apps that run in the background, eat the little RAM
+they have, and phone home. Existing tools ("debloaters") need a computer, `adb` on the command line and
+knowledge of package names. The goal here was something a non-technical owner can run with the TV remote,
+safely, and with a guaranteed way back.
 
-Algunas TVs (como la Enova) solo traen "Depuración inalámbrica" con código: `tools/habilitar-5555.sh`
-la deja escuchando en el 5555 hasta el próximo reinicio. Con la misma conexión:
+## Highlights
 
-- `tools/optimizar.sh IP:PUERTO [paquetes]`: animaciones 0.5x, `appops RUN_ANY_IN_BACKGROUND ignore` para
-  las apps de streaming que se usan (andan normal al abrirlas, pero no quedan ocupando RAM) y `pm trim-caches`.
-  Se deshace con `tools/deshacer-optimizacion.sh`.
-- `tools/instalar-smarttube.sh IP:PUERTO [--apagar-youtube]`: instala [SmartTube](https://github.com/yuliskov/SmartTube)
-  (release estable, APK según el procesador, SHA-256 verificado).
-- `tools/restaurar.sh IP[:PUERTO]`: vuelve a encender todo lo de `/sdcard/tvlimpia/apps-apagadas.txt`.
+- **Multi-model.** Ships 173 community per-model lists, plus my own lists tested on real TVs
+  (`core/spec/listas-propias/`), plus safe per-brand fallbacks. If a model has no list, a generic one marks
+  only ads, tracking and demos.
+- **Safe by construction.** Every package goes through the planner's protection rules (Wi-Fi, Play Store,
+  remote control, HDMI inputs, keyboard, current launcher, setup wizard, anything persistent or required
+  by the system). Voice, cast, updates and streaming are only disabled if the user opts in.
+- **Reversible.** Before touching anything it stores a restore point inside the app and a copy on the TV
+  (`/sdcard/tvlimpia/`). Restore from the app (one by one or all) or from a PC with `tools/restaurar.sh`.
+  A watchdog re-enables the stock launcher if the home screen does not come back.
+- **No internet.** The only socket the app opens is to the TV's own `adbd` at `127.0.0.1:5555`
+  (`LoopbackSocketFactory` rejects any other address). No analytics, no crash reporting, no auto-update.
 
-Lo que se apaga desde la PC se anota en la copia del punto de restauración de la TV; la app lo suma al
-suyo y lo muestra en "Restaurar".
+## How it works
 
-## Estructura
+The app connects over ADB to the same TV it is running on (after the user enables debugging in Developer
+options), reads brand/model/installed apps, builds a plan and runs `pm disable-user --user 0` for each
+selected package. To keep the dependency surface at zero it ships its **own ADB client in Kotlin**
+(protocol, RSA auth, shell v2, sync) instead of bundling a native `adb` binary.
 
-| Módulo | Qué es |
+```mermaid
+flowchart TD
+    UI[Compose TV UI<br/>D-pad navigable] --> L[core/limpieza<br/>analyse, choose, clean, restore]
+    L --> PL[core/planner<br/>protection rules]
+    SPEC[core/spec<br/>per-model debloat lists] --> PL
+    PR[core/probe<br/>read brand, model, packages] --> PL
+    PL --> OPS[core/ops<br/>typed ops rendered to shell lines]
+    OPS --> S[adb/session<br/>queue, watchdog, retries]
+    S --> W[adb/wire<br/>ADB protocol, auth, streams]
+    W -->|127.0.0.1:5555 only| ADBD[(adbd on the same TV)]
+    L --> RP[(Restore point<br/>app storage + /sdcard/tvlimpia)]
+```
+
+Instructions for end users are in [`LEEME.txt`](LEEME.txt) (Spanish).
+
+## Safety and privacy design
+
+- Loopback-only networking enforced in code and covered by a test (`SinInternetTest`).
+- Operations are modelled as typed values (`Op`) with an explicit inverse; the renderer is covered by golden
+  files and property tests, and a hostile-frame fuzz test hardens the ADB wire layer.
+- A restore point is written before the first change, and a rollback watchdog runs on the TV while the
+  launcher is being touched.
+- Conformance fixtures from real devices are redacted (serials, MACs, IPs); a test fails if any leaks back in.
+
+## Optional: from a PC
+
+Some TVs only offer "Wireless debugging" with a pairing code. `tools/habilitar-5555.sh` makes it listen on
+5555 until next reboot. Then:
+
+- `tools/optimizar.sh IP:PORT [packages]`: 0.5x animations, background-run limits for streaming apps, cache trim.
+  Undo with `tools/deshacer-optimizacion.sh`.
+- `tools/instalar-smarttube.sh IP:PORT`: installs [SmartTube](https://github.com/yuliskov/SmartTube) (stable
+  release, per-CPU APK, SHA-256 verified).
+- `tools/restaurar.sh IP[:PORT]`: re-enables everything listed in the on-TV restore point.
+
+## Project structure
+
+| Module | What it is |
 | :- | :- |
-| `tv/app` | La app Android TV (Compose, navegable con el control remoto) |
-| `core/limpieza` | Analizar → elegir → limpiar → restaurar, y el punto de restauración |
-| `core/planner`, `core/ops`, `core/probe`, `core/spec`, `core/model` | Planner, reglas de protección, lectura de la TV, listas por modelo |
-| `adb/wire`, `adb/session` | Cliente ADB propio en Kotlin (protocolo, auth RSA, shell v2, sync) |
-| `testing/*`, `fixtures/` | adbd falso y capturas de TVs reales para los tests |
-| `third_party/cleanyourtv` | Listas `debloat.txt` de la comunidad (fijadas en `b06ab21`) |
-| `core/spec/listas-propias` | Listas propias (formato `debloat.txt` + `lista-meta.json`), la app las usa sin preguntar |
-| `tools/` | Scripts para la PC: `habilitar-5555.sh`, `restaurar.sh`, `optimizar.sh`, `deshacer-optimizacion.sh`, `instalar-smarttube.sh` |
+| `tv/app` | The Android TV app (Jetpack Compose, remote-control navigation) |
+| `core/limpieza` | Analyse, choose, clean, restore; the restore point |
+| `core/planner`, `core/ops`, `core/probe`, `core/spec`, `core/model` | Planner, protection rules, TV probing, per-model lists, domain model |
+| `adb/wire`, `adb/session` | Own Kotlin ADB client (protocol, RSA auth, shell v2, sync) and session manager |
+| `testing/*`, `fixtures/` | Fake `adbd` and redacted captures from real TVs, used by the tests |
+| `third_party/cleanyourtv` | Community `debloat.txt` lists (pinned) |
+| `tools/` | PC helper scripts |
 
-## Compilar
+## Tech stack
 
-Requiere JDK 21 y Android SDK (platform 37, build-tools 36).
+Kotlin 2.4, Jetpack Compose for TV, Coroutines and kotlinx.serialization, Gradle (Kotlin DSL, convention
+plugins in `build-logic`, version catalog), JDK 21, minSdk 28. Tests: kotlin.test / JUnit with a fake `adbd`,
+golden files, property and fuzz tests. CI: GitHub Actions.
+
+## Build
+
+Requires JDK 21 and the Android SDK (platform 37, build-tools 36).
 
 ```bash
 export JAVA_HOME=~/.local/jdk-21 ANDROID_HOME=~/Android/Sdk
-./gradlew test                    # tests de núcleo, ADB y limpieza
-./gradlew :tv:app:assembleRelease # APK en tv/app/build/outputs/apk/release/
+./gradlew test                     # core, ADB and cleaning tests
+./gradlew :tv:app:assembleRelease  # APK in tv/app/build/outputs/apk/release/
 ```
 
-Para firmar el release, crear `keystore.properties` en la raíz (no se commitea):
+To sign the release, create `keystore.properties` in the repo root (git-ignored):
 
 ```properties
-storeFile=/ruta/a/tv-limpia-release.jks
+storeFile=/path/to/tv-limpia-release.jks
 storePassword=...
 keyAlias=tvlimpia
 keyPassword=...
 ```
 
-## Créditos y licencia
+## Screenshots
 
-Basado en [cleanyourtv-app](https://github.com/udhaykumarbala/cleanyourtv-app) (MIT) y las listas de
-[Clean Your TV](https://github.com/Gathin23/cleanyourtv) (MIT). Se quitaron la app de celular, el
-launcher, los módulos remotos, la búsqueda de actualizaciones y todo acceso a internet. Ver
-[`LICENSE`](LICENSE), [`third_party/cleanyourtv/LICENSE`](third_party/cleanyourtv/LICENSE) y
-[`THIRD-PARTY-NOTICES`](THIRD-PARTY-NOTICES).
+<!-- TODO: add images under docs/screenshots/ and reference them here -->
+
+| Screenshot | File |
+|---|---|
+| Home / start screen on the TV | `docs/screenshots/home.png` |
+| Analysis result: list of detected apps with checkboxes | `docs/screenshots/analysis.png` |
+| Cleaning in progress | `docs/screenshots/cleaning.png` |
+| "Restore disabled apps" screen | `docs/screenshots/restore.png` |
+| Before/after RAM or boot-time comparison (optional) | `docs/screenshots/before-after.png` |
+
+## Credits and license
+
+Based on [cleanyourtv-app](https://github.com/udhaykumarbala/cleanyourtv-app) (MIT) and the lists from
+[Clean Your TV](https://github.com/Gathin23/cleanyourtv) (MIT). The phone app, launcher, remote modules,
+update checks and all internet access were removed. See [`LICENSE`](LICENSE),
+[`third_party/cleanyourtv/LICENSE`](third_party/cleanyourtv/LICENSE) and [`THIRD-PARTY-NOTICES`](THIRD-PARTY-NOTICES).
